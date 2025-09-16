@@ -1,5 +1,18 @@
 import { documentoColecao } from "./dbConnect.js";
 
+function obterDocumentos(){
+    const documentos = documentoColecao.find().toArray();
+    return documentos;
+};
+
+function adicionarDocumento(nome){
+    const resultado = documentoColecao.insertOne({
+        nome,
+        texto: "",
+    });
+    return resultado;
+}
+
 function encontrarDocumento(nome){
     const documento = documentoColecao.findOne({
         nome: nome
@@ -20,4 +33,11 @@ function atualizaDocumento(nome, texto) {
     return atulizacao;
 }
 
-export { encontrarDocumento, atualizaDocumento };
+function excluirDocumento(nome){
+    const resultado = documentoColecao.deleteOne({
+        nome
+    });
+    return resultado;
+}
+
+export { encontrarDocumento, atualizaDocumento, obterDocumentos, adicionarDocumento, excluirDocumento  };
