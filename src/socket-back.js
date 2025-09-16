@@ -1,52 +1,11 @@
-import { text } from "express";
-import { adicionarDocumento, atualizaDocumento, encontrarDocumento, excluirDocumento, obterDocumentos } from "./documentosDb.js";
+import registrarEventosCadastro from "./registrarEventos/cadastro.js";
+import registrarEventosDocumento from "./registrarEventos/documento.js";
+import registrarEventosInicio from "./registrarEventos/inicio.js";
 import io from "./server.js";
 
 io.on("connection", (socket) => {
-    socket.on("obter_documento", async (devolverDocumentos) => {
-        const documentos = await obterDocumentos();
-
-        devolverDocumentos(documentos);
-    })
-
-    socket.on("adicionar_documento", async (nome) => {
-
-        const documentoExiste = (await encontrarDocumento(nome)) !== null;
-
-        if (documentoExiste){
-            socket.emit("documento_existente", nome);
-        } else {
-            const resultado = await adicionarDocumento(nome);
     
-            if(resultado.acknowledged){
-                io.emit("adicionar_documento_interface", nome);
-            };
-        }
-    })
-    
-    socket.on("selecionar_documento", async (nomeDocumento, devolverTexto) => {
-        socket.join(nomeDocumento);
-        
-        const documento = await encontrarDocumento(nomeDocumento);
-
-        if(documento) {
-            devolverTexto(documento.texto);
-        }
-    });
-
-    socket.on("texto_editor", async ({ texto, nomeDocumento }) => {
-        const atulizacao =  await atualizaDocumento(nomeDocumento, texto);
-
-        if(atulizacao.modifiedCount){
-           socket.to(nomeDocumento).emit("texto_editor_clientes", texto);
-        }
-    });
-
-    socket.on("excluir_documento", async (nome) => {
-        const resultado = await excluirDocumento(nome);
-
-        if(resultado.deletedCount) {
-            io.emit("excluir_documento_sucesso", nome);
-        }
-    })
+    registrarEventosInicio(socket, io);
+    registrarEventosDocumento(socket, io);
+    registrarEventosCadastro(socket, io);
 });
