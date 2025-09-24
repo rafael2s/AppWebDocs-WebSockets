@@ -5,6 +5,10 @@ import { adicionarConexao, encontrarConexao, obterUsuariosDocumento, removerCone
     socket.on(
       "selecionar_documento",
       async ({ nomeDocumento, nomeUsuario }, devolverTexto) => {
+        console.log(nomeUsuario);
+
+        socket.join(nomeDocumento);
+        
         const documento = await encontrarDocumento(nomeDocumento);
   
         if (documento) {

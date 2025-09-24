@@ -4,7 +4,9 @@ function autorizarUsuario(socket, next) {
     const tokenJwt = socket.handshake.auth.token;
 
     try{
-        jwt.verify(tokenJwt, process.env.SEGREDO_JWT);
+        const payloadTOken = jwt.verify(tokenJwt, process.env.SEGREDO_JWT);
+
+        socket.emit("autorizacao_sucesso", payloadTOken);
 
         next();
     } catch(erro) {
